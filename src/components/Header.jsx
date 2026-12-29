@@ -1,4 +1,4 @@
-import { FormatDate } from "../utils/FormatDate";
+import { FormatDate } from "../utils/Formatting";
 import Calendar from "../../src/assets/icons/calendar.svg";
 import Location from "../../src/assets/icons/location.svg";
 
@@ -15,10 +15,10 @@ export default function Header() {
   };
  
     return (
-    <div>
-       <div className="bg-white border border-borderColor rounded-lg container lg:p-6 p-4 ">
-        <div className="flex flex-col flex-wrap lg:flex-row justify-between lg:items-center ">
-          <div>
+    <div className="container">
+       <div className="bg-white border border-borderColor rounded-lg  lg:p-6 p-4 shadow-cardShadow">
+        <div className="flex flex-col flex-wrap lg:flex-row justify-between lg:items-center">
+          <div className="">
             <span className="bg-lightBlue text-primaryColor! text-xs leading-4 tracking-[0.6px] font-semibold uppercase px-2.5 py-1 rounded-sm">
               REGISTRATION OPEN
             </span>
@@ -26,7 +26,7 @@ export default function Header() {
              {eventInfo.name}
             </h1>
 
-            <p className="pt-0.75 text-secondaryText! md:text-[15px] md:leading-[22.5px] text-[13px] leading-[19.5px] pb-[12.75px] md:pb-4 lg:pb-0.75 break-all">
+            <p className="pt-0.75 text-secondaryText! md:text-[15px] md:leading-[22.5px] text-[13px] leading-[19.5px] pb-[12.75px] md:pb-4 lg:pb-0.75 break-all max-w-156.5">
              {eventInfo.description}
             </p>
           </div>

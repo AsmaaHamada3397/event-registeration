@@ -10,10 +10,13 @@
  --color-secondaryText: #64748B;
  --color-lightBlue: #EFF6FF;
  --color-borderColor:#E2E8F0;
+ --shadow-cardShadow: 0px 1px 2px 0px #0000000D;
+
 }
 
 
 *{
+
   font-family: "Inter", sans-serif;
   color: var(--color-primaryText);
 }
