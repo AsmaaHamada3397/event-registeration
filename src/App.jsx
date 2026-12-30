@@ -1,11 +1,12 @@
 import Header from "./components/Header";
 import { use, useState } from "react";
+import { MdCheck } from "react-icons/md";
 
 import SpeakerCard from "./components/SpeakerCard";
 import FormContainer from "./components/FormContainer";
 import TicketTypeCard from "./components/TicketTypeCard";
-
 import WorkShopCard from "./components/WorkShopCard";
+import Terms from "./components/Terms";
 
 const App = () => {
   const [selectedTicket, setSelectedTicket] = useState("standard");
@@ -200,8 +201,8 @@ const App = () => {
       <div className="container">
         <div className="flex justify-between items-center pb-2.5 md:pb-3">
           <p className="font-semibold text-lg leading-6.75 flex gap-1 ">
-            <span className="hidden md:block">Featured</span>{" "}
-            <span> Speakers</span>
+            <span className="hidden md:block">Featured Speakers</span>{" "}
+            <span className="block md:hidden">Speakers</span>
           </p>
 
           <p className="lg:text-sm lg:leading-5.25 text-secondaryText! md:text-[13px] md:leading-[19.5px] text-xs leading-4.5">
@@ -227,9 +228,9 @@ const App = () => {
       </div>
 
       {/* form */}
-
       <div className="grid container lg:grid-cols-12 gap-6">
         <div className="flex flex-col md:gap-6 gap-5 lg:col-span-8">
+          {/*attendee info */}
           <div className="container">
             <FormContainer title="1. Attendee Info">1</FormContainer>
           </div>
@@ -263,24 +264,32 @@ const App = () => {
               desc="Optional add-on practical tracks"
             >
               <div className="flex flex-col gap-2.5 md:gap-3">
-              {workShops.map((workshop) => {
-                return (
+                {workShops.map((workshop) => {
+                  return (
                     <WorkShopCard
                       id={workshop.id}
                       key={workshop.id}
                       title={workshop.name}
                       price={workshop.price}
+                      available={workshop.availableSeats}
                       isSoldOut={workshop.availableSeats === 0}
                     />
                   );
                 })}
-                </div>
+              </div>
             </FormContainer>
           </div>
 
+          {/*dietary preference */}
           <div className="container">
-            <FormContainer title="4. Dietary Preference">4</FormContainer>
+            <FormContainer title="4. Dietary Preference">
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 lg:gap-3"></div>
+              </div>
+            </FormContainer>
           </div>
+
+          <Terms />
         </div>
 
         <div className="lg:col-span-4">kjhkj</div>
