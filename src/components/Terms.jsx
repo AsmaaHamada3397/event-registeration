@@ -2,7 +2,7 @@ import { MdCheck } from "react-icons/md";
 
 export default function Terms() {
   return (
-    <div className="container bg-white border border-borderColor rounded-lg p-4 md:p-6 ">
+    <div className="container bg-white border border-borderColor rounded-lg p-4 md:p-6 shadow-cardShadow">
       <div className="flex gap-2.5 md:gap-3 items-center">
         <div className="relative shrink-0 w-5 h-5">
           <input

@@ -7,6 +7,7 @@ import FormContainer from "./components/FormContainer";
 import TicketTypeCard from "./components/TicketTypeCard";
 import WorkShopCard from "./components/WorkShopCard";
 import Terms from "./components/Terms";
+import DietaryCard from "./components/DietaryCard";
 
 const App = () => {
   const [selectedTicket, setSelectedTicket] = useState("standard");
@@ -284,7 +285,14 @@ const App = () => {
           <div className="container">
             <FormContainer title="4. Dietary Preference">
               <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 lg:gap-3"></div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 lg:gap-3">
+                  
+                  <DietaryCard/>
+                  <DietaryCard/>
+                  <DietaryCard/>
+                  <DietaryCard/>
+
+                </div>
               </div>
             </FormContainer>
           </div>
