@@ -1,9 +1,11 @@
 import Header from "./components/Header";
-import { useState } from "react";
+import { use, useState } from "react";
 
 import SpeakerCard from "./components/SpeakerCard";
 import FormContainer from "./components/FormContainer";
 import TicketTypeCard from "./components/TicketTypeCard";
+
+import WorkShopCard from "./components/WorkShopCard";
 
 const App = () => {
   const [selectedTicket, setSelectedTicket] = useState("standard");
@@ -117,6 +119,79 @@ const App = () => {
     },
   ];
 
+  const workShops = [
+    {
+      id: "performance",
+      name: "Frontend Performance Lab",
+      price: 200,
+      capacity: 25,
+      availableSeats: 8,
+    },
+    {
+      id: "testing",
+      name: "Practical Frontend Testing",
+      price: 150,
+      capacity: 30,
+      availableSeats: 0,
+    },
+    {
+      id: "architecture",
+      name: "Component Architecture Workshop",
+      price: 250,
+      capacity: 20,
+      availableSeats: 3,
+    },
+    {
+      id: "accessibility",
+      name: "Accessible Forms Clinic",
+      price: 180,
+      capacity: 24,
+      availableSeats: 6,
+    },
+    {
+      id: "design-systems",
+      name: "Design Systems Implementation",
+      price: 220,
+      capacity: 22,
+      availableSeats: 9,
+    },
+    {
+      id: "react-state",
+      name: "React State Patterns",
+      price: 210,
+      capacity: 28,
+      availableSeats: 12,
+    },
+    {
+      id: "angular-rxjs",
+      name: "Angular and RxJS Workflows",
+      price: 190,
+      capacity: 20,
+      availableSeats: 4,
+    },
+    {
+      id: "api-ui",
+      name: "API-Driven UI Architecture",
+      price: 240,
+      capacity: 18,
+      availableSeats: 0,
+    },
+    {
+      id: "deployment",
+      name: "Frontend Deployment Checklist",
+      price: 160,
+      capacity: 30,
+      availableSeats: 2,
+    },
+    {
+      id: "ux-writing",
+      name: "UX Writing for Forms",
+      price: 130,
+      capacity: 26,
+      availableSeats: 10,
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col items-center md:gap-6 gap-5 bg-[#F8FAFC] lg:p-12 md:p-8 p-5">
       <Header />
@@ -166,7 +241,7 @@ const App = () => {
                 {ticketTypes.map((type) => {
                   return (
                     <TicketTypeCard
-                    id={type.id}
+                      id={type.id}
                       key={type.id}
                       name={type.name}
                       price={type.price}
@@ -181,12 +256,25 @@ const App = () => {
             </FormContainer>
           </div>
 
+          {/*workshops */}
           <div className="container">
             <FormContainer
               title="3. Workshops"
               desc="Optional add-on practical tracks"
             >
-              3
+              <div className="flex flex-col gap-2.5 md:gap-3">
+              {workShops.map((workshop) => {
+                return (
+                    <WorkShopCard
+                      id={workshop.id}
+                      key={workshop.id}
+                      title={workshop.name}
+                      price={workshop.price}
+                      isSoldOut={workshop.availableSeats === 0}
+                    />
+                  );
+                })}
+                </div>
             </FormContainer>
           </div>
 

@@ -1,0 +1,49 @@
+import { MdCheck } from "react-icons/md";
+
+export default function WorkShopCard({
+  id,
+  title,
+  desc,
+  isChecked,
+  isSoldOut,
+  price,
+}) {
+  return (
+    <div
+      className={`flex justify-between items-center md:p-3.5 lg:p-3 rounded-lg ${isChecked ? "border-2 bg-lightBlue border-primaryColor" : "border border-borderColor"} ${isSoldOut ? "border-borderColor bg-white opacity-50 ": " "}
+"}`}
+    >
+      <div className="flex gap-2.75 items-center">
+        <div className="relative shrink-0 w-5 h-5">
+          <input
+            type="checkbox"
+            className={`peer appearance-none block w-5 h-5 rounded-md bg-white border border-borderColor  checked:bg-primaryColor checked:border-primaryColor ${isSoldOut ? "cursor-default" : "cursor-pointer"}`}
+            disabled={isSoldOut}
+          />
+
+          <MdCheck className="hidden peer-checked:block absolute inset-0 w-5 h-5 p-0.5 pointer-events-none text-white! " />
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <p className="font-semibold lg:text-[15px] lg:leading-[22.5px] md:text-sm md:leading-5.25 text-[13px] leading-[19.5px]">
+              {title}
+            </p>
+
+            {isSoldOut && (
+              <span className="bg-[#F59E0B1A] px-2 py-0.5 text-[#F59E0B] font-bold text-xs leading-4 flex justify-center items-center">
+                SOLD OUT
+              </span>
+            )}
+          </div>
+          <p className="hidden lg:block text-secondaryText text-[13px] leading-[19.5px]">
+            {desc}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <p className="font-bold text-[15px] leading-[22.5px]"> {isSoldOut ? "Unavailable" : `+ EGP ${price}`}</p>
+      </div>
+    </div>
+  );
+}

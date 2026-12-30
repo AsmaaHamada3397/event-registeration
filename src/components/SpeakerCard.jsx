@@ -18,7 +18,7 @@ export default function SpeakerCard({ name, role, company, session }) {
           {role} • {company}
         </p>
 
-        <p className="text-primaryColor! text-xs leading-4.5">
+        <p className="text-primaryColor! text-xs leading-4.5 hidden md:block">
           {session}
         </p>
       </div>
