@@ -14,8 +14,12 @@ export default function SpeakerCard({ name, role, company, session }) {
         <p className="font-semibold text-sm leading-5.25 md:text-[15px] md:leading-[22.5px]">
           {name}
         </p>
-        <p className="text-secondaryText! text-xs leading-4.5 md:text-[13px] md:leading-[19.5px] md:pb-[2.5px] lg:pb-[4.5px]">
-          {role} • {company}
+
+        <p className="text-secondaryText! text-xs leading-4.5 md:text-[13px] md:leading-[19.5px] md:pb-[2.5px] lg:pb-[4.5px] hidden md:block">{role}</p>
+
+
+        <p className="text-secondaryText! text-xs leading-4.5 md:text-[13px] md:leading-[19.5px] md:pb-[2.5px] lg:pb-[4.5px] md:hidden">
+          {role} • {session}
         </p>
 
         <p className="text-primaryColor! text-xs leading-4.5 hidden md:block">

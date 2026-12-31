@@ -11,7 +11,7 @@ export default function TicketTypeCard({
 
   return (
     <label
-      className={`cursor-pointer p-3 md:p-4 rounded-lg flex justify-between  items-center md:flex-col md:justify-start md:items-start   ${isSelected ? "border-2 border-primaryColor bg-lightBlue shadow-cardShadow" : "border border-borderColor bg-white"}`}
+      className={`cursor-pointer p-3 md:p-4 rounded-lg flex justify-between  items-center md:flex-col md:justify-start md:items-start   ${isSelected ? "ring-2 ring-primaryColor bg-lightBlue shadow-cardShadow" : "ring ring-borderColor bg-white"}`}
     >
       <div className="flex gap-2.5 md:flex-row-reverse items-center md:items-start md:justify-between md:pb-3 w-full ">
         <input

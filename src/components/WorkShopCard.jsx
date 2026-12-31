@@ -12,7 +12,7 @@ export default function WorkShopCard({
 }) {
   return (
     <div
-      className={`flex justify-between items-center p-3 md:p-3.5 lg:p-3.5 rounded-lg ${isChecked ? "border-2 bg-lightBlue border-primaryColor" : "border border-borderColor"} ${isSoldOut ? "border-borderColor bg-white opacity-50 " : " "}
+      className={`flex justify-between items-center p-3 md:p-3.5 lg:p-3.5 rounded-lg ${isChecked ? "ring-2 bg-lightBlue ring-primaryColor" : "ring ring-borderColor"} ${isSoldOut ? "border-borderColor bg-white opacity-50 " : " "}
 "}`}
     >
       <div className="flex gap-2.75 items-center">
@@ -46,7 +46,7 @@ export default function WorkShopCard({
       </div>
 
       <div>
-        <p className="font-bold text-[15px] leading-[22.5px] md:w-full w-22.5">
+        <p className={`font-bold text-[15px] leading-[22.5px] md:w-full w-22.5 ${isChecked ? "text-primaryColor" : "text-primaryText"}`}>
           {" "}
           {isSoldOut ? "Unavailable" : `+ EGP ${price}`}
         </p>
