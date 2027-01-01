@@ -5,6 +5,7 @@ export default function FormContainer({
   ticketType,
   children,
 }) {
+  
   return (
     <div className="bg-white border border-borderColor rounded-lg shadow-cardShadow container p-4 md:p-6">
       <div className="flex justify-between items-center pb-2 border-b border-borderColor">

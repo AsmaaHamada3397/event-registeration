@@ -1,7 +1,12 @@
 import Header from "./components/Header";
 import { use, useState } from "react";
-import { MdCheck } from "react-icons/md";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { schema } from "./validations/schema";
 
+import errorMark from "./assets/icons/error-mark.svg";
+
+// importing components
 import SpeakerCard from "./components/SpeakerCard";
 import FormContainer from "./components/FormContainer";
 import TicketTypeCard from "./components/TicketTypeCard";
@@ -9,14 +14,26 @@ import WorkShopCard from "./components/WorkShopCard";
 import Terms from "./components/Terms";
 import DietaryCard from "./components/DietaryCard";
 import Inputs from "./components/Inputs";
+import Summary from "./components/Summary";
 
 const App = () => {
-  const [selectedTicket, setSelectedTicket] = useState("standard");
+  //react hook form
+  const {
+    register,
+    watch,
+    setValue,
 
-  const [dietary, setDietary] = useState("No preference");
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { ticketType: "" },
+    dietary: "",
+    dietaryText: "",
+  });
 
-  const [selectedWorkshops, setSelectedWorkshops] = useState([]);
-
+  console.log(errors);
+  //mock data --------------------
   const speakers = [
     {
       id: 1,
@@ -199,6 +216,7 @@ const App = () => {
     },
   ];
 
+  //inputs data
   const inputsData = [
     {
       id: "first-name",
@@ -230,16 +248,56 @@ const App = () => {
     },
   ];
 
+  //inputs logic -----------------------------
+
+  //inputs state
+  const selectedTicket = watch("ticketType");
+  const dietary = watch("dietary");
+  const [selectedWorkshops, setSelectedWorkshops] = useState([]);
+
+  const ticket = ticketTypes.find((t) => t.id === selectedTicket);
+  const chosenWorkshops = workShops.filter((w) =>
+    selectedWorkshops.includes(w.id),
+  );
+
+  const dietaryOptions = ["No preference", "Vegetarian", "Vegan", "Other"];
+  const dietaryText = watch("dietaryText");
+
+  const dietarySummary =
+    dietary === "Other" && dietaryText ? `Other - ${dietaryText}` : dietary;
+
+  //functions
+
   const handleChange = (id, checked) => {
     setSelectedWorkshops((prev) =>
       checked ? [...prev, id] : prev.filter((item) => item !== id),
     );
   };
 
+  const getWorkShopTotal = () => {
+    let total = 0;
+    chosenWorkshops.forEach((el, index) => {
+      total += el.price;
+    });
+
+    return total;
+  };
+
+  const workShopTotal = getWorkShopTotal();
+
+  const onSubmit = (data) => {
+  const registration = {
+    ...data,
+    dietaryText: data.dietary === "Other" ? data.dietaryText : undefined,
+    workshops: selectedWorkshops,
+    total: ticket.price + workShopTotal,
+  };
+
+  console.log(registration);
+};
+  //style-------------------------------------------------
   const placeholder =
     "placeholder:text-primaryText placeholder:text-sm placeholder:leading-5.25 md:placeholder:text-[15px] md:placeholder:leading-[22.5px]";
-
-  const dietaryOptions = ["No preference", "Vegetarian", "Vegan", "Other"];
 
   return (
     <div className="min-h-screen flex flex-col items-center md:gap-6 gap-5 bg-[#F8FAFC] lg:p-12 md:p-8 p-5">
@@ -276,7 +334,10 @@ const App = () => {
       </div>
 
       {/* form */}
-      <div className="grid container lg:grid-cols-12 gap-6">
+      <form
+        className="grid container lg:grid-cols-12 gap-6"
+        onSubmit={handleSubmit(onSubmit)}
+      >
         <div className="flex flex-col md:gap-6 gap-5 lg:col-span-8">
           {/*attendee info */}
           <div className="container">
@@ -292,6 +353,8 @@ const App = () => {
                         name={input.name}
                         type={input.type}
                         placeholder={input.placeholder}
+                        register={register}
+                        error={errors[input.name]?.message}
                       />
                     );
                   })}
@@ -302,11 +365,12 @@ const App = () => {
                   name="company"
                   type="text"
                   placeholder="Enter the company"
+                  register={register}
+                  error={errors.company?.message}
                 />
               </div>
             </FormContainer>
           </div>
-
           {/* ticket type */}
           <div className="container">
             <FormContainer title="2. Ticket Type" desc="Select one option">
@@ -321,14 +385,26 @@ const App = () => {
                       desc={type.description}
                       benefits={type.benefits}
                       isSelected={selectedTicket === type.id}
-                      onSelect={setSelectedTicket}
+                      onSelect={(id) =>
+                        setValue("ticketType", id, { shouldValidate: true })
+                      }
                     />
                   );
                 })}
               </div>
+
+              {errors.ticketType && (
+                <div className="flex gap-1 items-center mt-2">
+                  <div className="w-3 h-3 flex justify-center items-center">
+                    <img src={errorMark} alt="" />
+                  </div>
+                  <p className="text-secondaryColor text-xs leading-4.5 md:text-[13px] md:leading-[19.5px] font-medium">
+                    {errors.ticketType?.message}
+                  </p>{" "}
+                </div>
+              )}
             </FormContainer>
           </div>
-
           {/*workshops */}
           <div className="container">
             <FormContainer
@@ -353,7 +429,6 @@ const App = () => {
               </div>
             </FormContainer>
           </div>
-
           {/*dietary preference */}
           <div className="container">
             <FormContainer title="4. Dietary Preference">
@@ -368,178 +443,66 @@ const App = () => {
                         value={el}
                         option={el}
                         isSelected={dietary === el}
-                        onChange={(e) => setDietary(e.target.value)}
+                        onChange={(e) =>
+                          setValue("dietary", e.target.value, {
+                            shouldValidate: true,
+                          })
+                        }
                       />
                     );
                   })}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <p className="text-[13px] font-medium leading-[19.5px] md:text-sm md:leading-5.25">
-                    Specify dietary restriction / allergies
-                  </p>
-                  <input
-                    type="text"
-                    placeholder="No nuts"
-                    className={`md:px-3.5 md:py-2.5 px-3 py-2 border border-borderColor rounded-lg text-primaryText text-sm leading-5.25 md:text-[15px] md:leading-[22.5px]  ${placeholder}`}
-                  />
-                </div>
+                {dietary === "Other" && (
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-[13px] font-medium leading-[19.5px] md:text-sm md:leading-5.25">
+                      Specify dietary restriction / allergies
+                    </p>
+                    <input
+                      {...register("dietaryText")}
+                      type="text"
+                      placeholder="No nuts"
+                      className={`md:px-3.5 md:py-2.5 px-3 py-2 border border-borderColor rounded-lg text-primaryText text-sm leading-5.25 md:text-[15px] md:leading-[22.5px]  ${placeholder}`}
+                    />
+
+                    {errors.dietaryText && (
+                      <div className="flex gap-1 items-center">
+                        <div className="w-3 h-3 flex justify-center items-center">
+                          <img src={errorMark} alt="" />
+                        </div>
+                        <p className="text-secondaryColor text-xs leading-4.5 md:text-[13px] md:leading-[19.5px] font-medium">
+                          {errors.dietaryText?.message}
+                        </p>{" "}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </FormContainer>
           </div>
-
-          <Terms />
+          <Terms register={register} error={errors.terms?.message} />{" "}
         </div>
 
         <div className="lg:col-span-4">
           <FormContainer
             title="Registration Summary"
-            badge="1 Ticket"
-            ticketType="VIP"
+            badge={ticket ? "1 Ticket" : "No ticket"}
+            ticketType={ticket?.name}
           >
-            <div className="lg:py-4 grid md:grid-cols-2 lg:grid-cols-1 space-y-2 md:space-y-4 lg:space-y-3 border-b border-borderColor">
-              <div>
-                <div className="flex justify-between items-center md:items-start md:flex-col">
-                  <span className="text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                    Attendee
-                  </span>
-
-                  <div className="space-x-1">
-                    <span className="font-medium text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 ">
-                      Mahmoud Taha
-                    </span>
-                    <span className="hidden md:inline lg:hidden text-[13px] leading-[19.5px] md:text-sm md:leading-5.25">
-                      (Rafiq Labs)
-                    </span>
-                  </div>
-                </div>
-                <p className="text-xs leading-4 text-secondaryText hidden lg:flex">
-                  Rafiq Labs
-                </p>
-              </div>
-
-              {/*company */}
-              <div className=" md:hidden flex justify-between">
-                <span className="text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                  Company
-                </span>
-                <span className="font-medium text-[13px] leading-[19.5px] md:text-sm md:leading-5.25">
-                  Rafiq Labs
-                </span>
-              </div>
-
-              {/* Email */}
-              <div className="flex justify-between items-center md:items-start md:flex-col">
-                <span className="text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                  Email
-                </span>
-
-                <div className="space-x-1">
-                  <span className="font-medium text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 ">
-                    mahmoud@example.com
-                  </span>
-                </div>
-              </div>
-
-              {/* ticket type */}
-              <div className="hidden  md:items-start md:flex md:flex-col lg:hidden">
-                <span className="text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                  Ticket Type (EGP 1100)
-                </span>
-
-                <div className="space-x-1">
-                  <span className="font-medium text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 ">
-                    VIP Access (EGP 1100){" "}
-                  </span>
-                </div>
-              </div>
-
-              {/*Dietary */}
-              <div className="flex justify-between md:justify-normal items-center md:items-start md:flex-col">
-                <span className="text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                  Dietary
-                </span>
-
-                <div className="space-x-1">
-                  <span className="font-medium text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 ">
-                    No nuts
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="py-2.5 lg:py-4 border-b  border-borderColor">
-              <div className="flex justify-between items-center  md:hidden lg:flex">
-                <div className="pb-1.5 md:pb-2.5">
-                  <p className="lg:text-sm font-medium lg:leading-5.25 text-[13px] leading-[19.5px]">
-                    VIP Ticket
-                  </p>
-                  <p className="hidden lg:block text-[13px] leading-[19.5px] md:text-xs  md:leading-4 text-secondaryText">
-                    Full access + Lounge pass
-                  </p>
-                </div>
-                <p className="lg:text-sm font-semibold lg:leading-5.25 text-[13px] leading-[19.5px]">
-                  EGP 1100
-                </p>
-              </div>
-
-              <div className="md:py-3 lg:p-0 space-y-1.5 lg:space-y-2.5">
-                <p className="uppercase hidden  md:block font-semibold text-secondaryText text-xs leading-4 lg:tracking-[0.6px]">
-                  SELECTED WORKSHOPS
-                </p>
-
-                <div className="flex justify-between">
-                  <p className="text-secondaryText md:text-primaryText text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 lg:text-secondaryText">
-                    {" "}
-                    <span className="md:hidden">•</span> Frontend Performance
-                    Lab
-                  </p>
-                  <p className="text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 text-secondaryText md:text-primaryText font-medium">
-                    EGP 200
-                  </p>
-                </div>
-                <div className="flex justify-between">
-                  <p className="text-secondaryText md:text-primaryText text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 lg:text-secondaryText">
-                    {" "}
-                    <span className="md:hidden">•</span> Frontend Performance
-                    Lab
-                  </p>
-                  <p className="text-[13px] leading-[19.5px] md:text-sm md:leading-5.25 text-secondaryText md:text-primaryText font-medium">
-                    EGP 200
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="py-3 md:py-4 lg:pb-6 space-y-1.5 md:space-y-2">
-              <div className="flex justify-between items-center lg:text-sm text-secondaryText lg:leading-5.25 text-[13px] leading-[19.5px]">
-                <p className="">Ticket subtotal</p>
-                <p>EGP 200</p>
-              </div>
-
-              <div className="flex justify-between items-center lg:text-sm text-secondaryText lg:leading-5.25 text-[13px] leading-[19.5px]">
-                <p className="">Workshops subtotal</p>
-                <p>EGP 200</p>
-              </div>
-
-              <div className="h-1 border-t border-borderColor"></div>
-
-              <div className="flex justify-between items-center">
-                <p className="text-[17px] leading-[25.5px] font-bold md:text-lg md:leading-6.75">
-                  Final Total
-                </p>
-                <p className="text-primaryColor  font-bold text-[17px] leading-[2 5.5px] md:text-lg leading-6.75">
-                  EGP 1550
-                </p>
-              </div>
-            </div>
-
-            <button className="bg-primaryColor text-white text-[15px] font-semibold leading-[22.5px] md:text-base md:leading-6 py-2.75 md:py-3 w-full rounded-lg">
-              Complete registration
-            </button>
+            <Summary
+              name={`${watch("first-name") || ""} ${watch("last-name") || ""}`}
+              company={watch("company")}
+              email={watch("email")}
+              dietary={dietarySummary}
+              ticketType={ticket?.name}
+              ticketPrice={ticket?.price || 0}
+              benefits={ticket?.benefits || []}
+              workshops={chosenWorkshops}
+              workShopTotal={workShopTotal}
+            />
           </FormContainer>
         </div>
-      </div>
+      </form>
     </div>
   );
 };
