@@ -12,8 +12,7 @@ export default function WorkShopCard({
 }) {
   return (
     <div
-      className={`flex justify-between items-center p-3 md:p-3.5 lg:p-3.5 rounded-lg ${isChecked ? "ring-2 bg-lightBlue ring-primaryColor" : "ring ring-borderColor"} ${isSoldOut ? "border-borderColor bg-white opacity-50 " : " "}
-"}`}
+      className={`flex justify-between items-center p-3 md:p-3.5 lg:p-3.5 rounded-lg ${isChecked ? "ring-2 bg-lightBlue ring-primaryColor" : "ring ring-borderColor"} ${isSoldOut ? "border-borderColor bg-white opacity-50 " : " "}`}
     >
       <div className="flex gap-2.75 items-center">
         <div className="relative shrink-0 w-5 h-5">

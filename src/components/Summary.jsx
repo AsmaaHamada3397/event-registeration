@@ -8,6 +8,7 @@ export default function Summary({
   dietary,
   benefits,
   workShopTotal,
+  isSubmitting
 }) {
   return (
     <div>
@@ -142,10 +143,11 @@ export default function Summary({
       </div>
 
       <button
+        disabled={isSubmitting}
         type="submit"
-        className=" bg-primaryColor text-white text-[15px] font-semibold leading-[22.5px] md:text-base md:leading-6 py-2.75 md:py-3 w-full rounded-lg cursor-pointer scale-100 active:scale-95 transition ease-in-out duration-100"
+        className=" bg-primaryColor text-white text-[15px] font-semibold leading-[22.5px] md:text-base md:leading-6 py-2.75 md:py-3 w-full rounded-lg cursor-pointer scale-100 active:scale-95 transition ease-in-out duration-100 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Complete registration
+        {isSubmitting ? "Submitting..." : "Complete registration"}
       </button>
     </div>
   );

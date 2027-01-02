@@ -1,8 +1,9 @@
 import Header from "./components/Header";
-import { use, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./validations/schema";
+import { Toaster, toast } from "sonner";
 
 import errorMark from "./assets/icons/error-mark.svg";
 
@@ -22,14 +23,22 @@ const App = () => {
     register,
     watch,
     setValue,
-
     handleSubmit,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { ticketType: "" },
-    dietary: "",
-    dietaryText: "",
+    defaultValues: {
+      "first-name": "",
+      "last-name": "",
+      email: "",
+      phone: "",
+      company: "",
+      ticketType: "",
+      dietary: "",
+      dietaryText: "",
+      terms: false,
+    },
   });
 
   console.log(errors);
@@ -256,6 +265,7 @@ const App = () => {
   const [selectedWorkshops, setSelectedWorkshops] = useState([]);
 
   const ticket = ticketTypes.find((t) => t.id === selectedTicket);
+
   const chosenWorkshops = workShops.filter((w) =>
     selectedWorkshops.includes(w.id),
   );
@@ -285,22 +295,30 @@ const App = () => {
 
   const workShopTotal = getWorkShopTotal();
 
-  const onSubmit = (data) => {
-  const registration = {
-    ...data,
-    dietaryText: data.dietary === "Other" ? data.dietaryText : undefined,
-    workshops: selectedWorkshops,
-    total: ticket.price + workShopTotal,
-  };
+  const onSubmit = async (data) => {
+    await new Promise((res) => setTimeout(res, 2000));
 
-  console.log(registration);
-};
+    const registration = {
+      ...data,
+      dietaryText: data.dietary === "Other" ? data.dietaryText : undefined,
+      workshops: chosenWorkshops.map((w) => ({ id: w.id, name: w.name })),
+      total: ticket.price + workShopTotal,
+    };
+
+    console.log(registration);
+
+    toast.success("Registration completed successfully!");
+
+    reset();
+    setSelectedWorkshops([]);
+  };
   //style-------------------------------------------------
   const placeholder =
     "placeholder:text-primaryText placeholder:text-sm placeholder:leading-5.25 md:placeholder:text-[15px] md:placeholder:leading-[22.5px]";
 
   return (
     <div className="min-h-screen flex flex-col items-center md:gap-6 gap-5 bg-[#F8FAFC] lg:p-12 md:p-8 p-5">
+      <Toaster richColors position="top-center" />
       <Header />
 
       {/*speakers */}
@@ -499,6 +517,7 @@ const App = () => {
               benefits={ticket?.benefits || []}
               workshops={chosenWorkshops}
               workShopTotal={workShopTotal}
+              isSubmitting={isSubmitting}
             />
           </FormContainer>
         </div>
