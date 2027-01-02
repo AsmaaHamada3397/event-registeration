@@ -6,8 +6,7 @@ import { schema } from "./validations/schema";
 import { Toaster, toast } from "sonner";
 
 import errorMark from "./assets/icons/error-mark.svg";
-import eventData from "./data/Data.json";
-
+import { getData, saveData } from "./utils/eventStorage";
 
 // importing components
 import SpeakerCard from "./components/SpeakerCard";
@@ -45,7 +44,14 @@ const App = () => {
 
   console.log(errors);
   //mock data --------------------
-const { speakers, ticketTypes, workshops: workShops, dietaryOptions } = eventData;
+  const [eventData, setEventData] = useState(getData);
+
+  const {
+    speakers,
+    ticketTypes,
+    workshops: workShops,
+    dietaryOptions,
+  } = eventData;
   //inputs data
   const inputsData = [
     {
@@ -118,6 +124,24 @@ const { speakers, ticketTypes, workshops: workShops, dietaryOptions } = eventDat
   const onSubmit = async (data) => {
     await new Promise((res) => setTimeout(res, 2000));
 
+    // available places ??--------------
+   const lastUpdate = getData();
+
+const soldOut = lastUpdate.workshops.filter(
+  (w) => selectedWorkshops.includes(w.id) && w.availableSeats === 0,
+);
+
+if (soldOut.length > 0) {
+  setEventData(lastUpdate);
+  setSelectedWorkshops((prev) =>
+    prev.filter((id) => !soldOut.some((w) => w.id === id)),
+  );
+  toast.error(
+    "This workshop is no longer available. Please choose another workshop.",
+  );
+  return;
+}
+
     const registration = {
       ...data,
       dietaryText: data.dietary === "Other" ? data.dietaryText : undefined,
@@ -125,7 +149,18 @@ const { speakers, ticketTypes, workshops: workShops, dietaryOptions } = eventDat
       total: ticket.price + workShopTotal,
     };
 
-    console.log(registration);
+    const updatedWorkshops = eventData.workshops.map((w) => {
+      if (selectedWorkshops.includes(w.id)) {
+        return { ...w, availableSeats: w.availableSeats - 1 };
+      }
+
+      return w;
+    });
+
+    const updatedData = { ...eventData, workshops: updatedWorkshops };
+
+    saveData(updatedData);
+    setEventData(updatedData);
 
     toast.success("Registration completed successfully!");
 
